@@ -1271,7 +1271,8 @@ try{ done = new Set(JSON.parse(localStorage.getItem('apl_done')||'[]')); }catch(
 function saveDone(){ try{ localStorage.setItem('apl_done', JSON.stringify([...done])); }catch(e){} }
 
 // ── Filter state ──────────────────────────────────────────────────
-let filterCat = 'All', filterDiff = 0, searchQ = '';
+// Empty set = no filter; several selected = match any of them (OR)
+let filterCats = new Set(), filterDiffs = new Set(), searchQ = '';
 
 // ── State ─────────────────────────────────────────────────────────
 let curDemo = -1, curStep = 0, renderTok = 0;
@@ -8559,11 +8560,13 @@ function buildFilters(){
   const catEl = document.getElementById('cat-pills');
   cats.forEach(c=>{
     const btn = document.createElement('button');
-    btn.className = 'fpill' + (c==='All'?' fp-on':'');
+    btn.className = 'fpill';
     btn.textContent = c;
+    btn.dataset.val = c;
     btn.addEventListener('click',()=>{
-      filterCat = c;
-      catEl.querySelectorAll('.fpill').forEach(b=>b.classList.toggle('fp-on', b.textContent===c));
+      if(c==='All') filterCats.clear();
+      else if(!filterCats.delete(c)) filterCats.add(c);
+      syncPills();
       renderCards();
     });
     catEl.appendChild(btn);
@@ -8579,16 +8582,33 @@ function buildFilters(){
   ];
   diffOpts.forEach(({val,html})=>{
     const btn = document.createElement('button');
-    btn.className = 'dpill' + (val===0?' dp-on':'');
+    btn.className = 'dpill';
     btn.innerHTML = html;
+    btn.dataset.val = val;
     btn.setAttribute('aria-label', val===0?'Any difficulty':`Difficulty ${val}`);
     btn.addEventListener('click',()=>{
-      filterDiff = val;
-      diffEl.querySelectorAll('.dpill').forEach(b=>b.classList.remove('dp-on'));
-      btn.classList.add('dp-on');
+      if(val===0) filterDiffs.clear();
+      else if(!filterDiffs.delete(val)) filterDiffs.add(val);
+      syncPills();
       renderCards();
     });
     diffEl.appendChild(btn);
+  });
+  syncPills();
+}
+
+// Light each pill that's selected; "All"/"Any" lights when nothing else is
+function syncPills(){
+  document.querySelectorAll('#cat-pills .fpill').forEach(b=>{
+    const on = b.dataset.val==='All' ? filterCats.size===0 : filterCats.has(b.dataset.val);
+    b.classList.toggle('fp-on', on);
+    b.setAttribute('aria-pressed', on);
+  });
+  document.querySelectorAll('#diff-pills .dpill').forEach(b=>{
+    const v = +b.dataset.val;
+    const on = v===0 ? filterDiffs.size===0 : filterDiffs.has(v);
+    b.classList.toggle('dp-on', on);
+    b.setAttribute('aria-pressed', on);
   });
 }
 
@@ -8637,13 +8657,13 @@ function renderCards(){
 
   const q = searchQ.trim().toLowerCase();
   const filtered = DEMOS.filter(d=>{
-    if(filterCat !== 'All' && d.category !== filterCat) return false;
-    if(filterDiff !== 0 && d.difficulty !== filterDiff) return false;
+    if(filterCats.size && !filterCats.has(d.category)) return false;
+    if(filterDiffs.size && !filterDiffs.has(d.difficulty)) return false;
     if(q && !d.title.toLowerCase().includes(q) && !d.tagline.toLowerCase().includes(q)) return false;
     return true;
   });
 
-  const hasFilters = filterCat !== 'All' || filterDiff !== 0 || q !== '';
+  const hasFilters = filterCats.size > 0 || filterDiffs.size > 0 || q !== '';
   const t = DEMOS.length;
   lbl.textContent = hasFilters
     ? `${filtered.length} of ${t} pattern${t!==1?'s':''}`
@@ -8767,12 +8787,9 @@ document.getElementById('search-input').addEventListener('input', e=>{
   renderCards();
 });
 document.getElementById('clear-filters').addEventListener('click',()=>{
-  filterCat = 'All'; filterDiff = 0; searchQ = '';
+  filterCats.clear(); filterDiffs.clear(); searchQ = '';
   document.getElementById('search-input').value = '';
-  document.getElementById('cat-pills').querySelectorAll('.fpill').forEach(b=>
-    b.classList.toggle('fp-on', b.textContent==='All'));
-  document.getElementById('diff-pills').querySelectorAll('.dpill').forEach((b,i)=>
-    b.classList.toggle('dp-on', i===0));
+  syncPills();
   renderCards();
 });
 
