@@ -1,6 +1,6 @@
 # 101 Attack Patterns
 
-Interactive, step-through demos of 101 common attack patterns drawn from [CAPEC](https://capec.mitre.org/), [MITRE ATT&CK](https://attack.mitre.org/), and the [OWASP Top 10](https://owasp.org/Top10/), covering web, injection, credential, malware, network, wireless, physical, hardware, crypto, and supply-chain attacks. Built for CYBER 266. Every demo is a conceptual walkthrough; none contains a working exploit.
+Interactive, step-through demos of 101 common attack patterns drawn from [CAPEC](https://capec.mitre.org/), [MITRE ATT&CK](https://attack.mitre.org/), [MITRE ATLAS](https://atlas.mitre.org/), [CWE](https://cwe.mitre.org/), and the OWASP Top 10 lists (Web 2025, API 2023, LLM 2025), covering web, injection, credential, malware, network, wireless, physical, hardware, crypto, supply-chain, and AI attacks. Each demo is tagged with its related ATT&CK/ATLAS techniques, CWEs, and Top 10 categories, which are also searchable. Built for CYBER 266. Every demo is a conceptual walkthrough; none contains a working exploit.
 
 ## Run locally
 
