@@ -1941,6 +1941,9 @@ textarea.po-in{resize:vertical}
 
 .po-step.bad{background:var(--red-s);color:var(--red)}
 .po-rule{font-size:11.5px;font-weight:600;color:var(--fg2);background:var(--sf2);border-radius:7px;padding:7px 10px}
+
+.search-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.search-row .search-wrap{flex:1 1 260px;max-width:440px;min-width:0}
 </style>
 </head>
 <body>
@@ -1951,10 +1954,6 @@ textarea.po-in{resize:vertical}
     <div class="hdr-id">
       <h1>101 Attack Patterns</h1>
     </div>
-    <div class="prog-wrap">
-      <span id="prog-lbl">0 of 101 explored</span>
-      <div class="prog-rail"><div class="prog-fill" id="prog-fill"></div></div>
-    </div>
   </div>
 </header>
 
@@ -1963,10 +1962,13 @@ textarea.po-in{resize:vertical}
   <nav class="tabs" role="tablist" aria-label="Sections"><button class="tab-btn on" data-tab="demos" role="tab" aria-selected="true">🧪 Demos</button><button class="tab-btn" data-tab="passoffs" role="tab" aria-selected="false">🏁 Pass-offs</button></nav>
   <div id="demo-view">
   <div class="filter-bar">
+    <div class="search-row">
     <div class="search-wrap">
       <span class="search-ico">🔍</span>
       <input type="search" class="search-input" id="search-input"
         placeholder="Search attacks, or IDs like T1190, CWE-79, A05…" autocomplete="off" spellcheck="false" aria-label="Search attack patterns">
+    </div>
+    <span class="po-prog" id="prog-lbl">0 of 101 explored</span>
     </div>
     <div class="filter-row">
       <span class="filter-lbl">Type</span>
@@ -10212,7 +10214,6 @@ function renderCards(){
 function updateProgress(){
   const n = done.size, t = DEMOS.length;
   document.getElementById('prog-lbl').textContent = `${n} of ${t} explored`;
-  document.getElementById('prog-fill').style.width = `${(n/t)*100}%`;
 }
 
 // ─── OPEN / CLOSE DEMO ──────────────────────────────────────────
