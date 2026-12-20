@@ -2044,7 +2044,7 @@ body.po-mode .tab-btn.on{color:var(--green);border-bottom-color:var(--green)}
       </div>
     </div>
     <div class="grid-meta">
-      <div class="grid-lbl" id="po-grid-lbl">Choose a pass-off</div>
+      <div class="grid-lbl" id="po-grid-lbl">Choose an Attack Pattern to Pass-off</div>
       <button class="clear-filters" id="po-clear">Clear filters ✕</button>
     </div>
     <div class="card-grid" id="po-grid"></div>
@@ -10778,7 +10778,7 @@ function renderPassoffs(){
   });
   const has=poCats.size>0||poDiffs.size>0||q!=='';
   const lbl=document.getElementById('po-grid-lbl'), clr=document.getElementById('po-clear'), nr=document.getElementById('po-nores');
-  if(lbl) lbl.textContent=has?`${list.length} of ${PASSOFFS.length} pass-offs`:'Choose a pass-off';
+  if(lbl) lbl.textContent=has?`${list.length} of ${PASSOFFS.length} pass-offs`:'Choose an Attack Pattern to Pass-off';
   if(clr) clr.classList.toggle('vis',has);
   if(nr){ nr.hidden=list.length>0; g.hidden=list.length===0; }
   list.forEach(({P,i})=>{
