@@ -10838,6 +10838,8 @@ let poCur=-1, poStage=0, poAttempt=1, poFailed=false, poOrder=[], poNextOrder=nu
 function poShuffle(){ poOrder=PASSOFFS[poCur].quiz.map(Q=>{ const a=Q.o.map((_,k)=>k); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }); }
 const poNum=P=>DEMOS.findIndex(d=>d.id===P.demo)+1;
 PASSOFFS.sort((a,b)=>poNum(a)-poNum(b));
+// each pass-off uses its attack's exact name, so Pass-off #N and Attack #N read as the same topic
+PASSOFFS.forEach(P=>{ const d=DEMOS.find(x=>x.id===P.demo); if(d) P.title=d.title; });
 let poCats=new Set(), poDiffs=new Set(), poQ='';
 function poCat(P){ const d=DEMOS.find(x=>x.id===P.demo); return d?d.category:''; }
 function poBuildFilters(){
