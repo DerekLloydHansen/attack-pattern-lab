@@ -10309,15 +10309,9 @@ const PASSOFFS=[
 // 1 ── SQL INJECTION
 { id:'po-sqli', demo:'sql', icon:'💉', title:'SQL Injection', blurb:'Log in as admin to a simulated site without knowing the password.',
   quiz:[
-    {q:'In the payload <code class="ic">\' OR \'1\'=\'1</code>, what does the first single quote <code class="ic">\'</code> do?',
-     o:['It closes the string the developer opened, so the rest of your input becomes SQL code','It tells the database to ignore case','It encrypts the input before it is sent','It marks the input as a comment'],a:0,
-     why:'The developer wrapped your input in quotes. Your quote ends that string early, so whatever follows is read as part of the query itself.'},
-    {q:'What does <code class="ic">--</code> do at the end of an SQL injection payload?',
-     o:['Subtracts one from the result','Starts a comment, so the rest of the query (like the password check) is ignored','Ends the database connection','Escapes the next quote'],a:1,
-     why:'Everything after <code class="ic">--</code> is a comment, which is how an attacker removes the <code class="ic">AND password = …</code> part.'},
-    {q:'Which fix actually stops SQL injection?',
-     o:['Block the words OR and SELECT in the input','Hide database error messages','Use parameterized queries (prepared statements)','Require longer passwords'],a:2,
-     why:'Parameterized queries send the query structure and the data separately, so input can never become code. Blocklists are always incomplete.', hint:'Think about separating code from data.'}],
+    {q:"In the payload <code class=\"ic\">' OR '1'='1</code>, what does the first single quote <code class=\"ic\">'</code> do?",o:["It opens a new string, so the database treats the rest of your input as the password value","It escapes the next character, so the database skips over the password check entirely","It closes the string the developer opened, so the rest of your input is read as SQL code","It marks the start of a comment, so the database ignores everything typed after it"],a:2,why:"The developer wrapped your input in quotes. Your quote ends that string early, so whatever follows is read as part of the query itself."},
+    {q:"What does <code class=\"ic\">--</code> do at the end of a payload like <code class=\"ic\">admin'--</code>?",o:["It turns the rest of the line into a comment, so the password check is never evaluated","It closes the quoted username, so the database stops reading before the password field","It ends the SQL statement, so the username lookup runs by itself as a separate query","It tells the database to subtract the password column from the rows it returns"],a:0,why:"Everything after <code class=\"ic\">--</code> is a comment. The quote before it is what closes the username string."},
+    {q:"Which fix actually prevents SQL injection?",o:["Strip keywords like OR, SELECT, and -- out of all user input before building the query string","Hide detailed database error messages so attackers can't see how the query is structured","Escape quotes in the password field only, since that is where the security check happens","Use parameterized queries, so input is always sent to the database as data and never as code"],a:3,why:"Parameterized queries keep the query structure and the data separate, so input can never become code. Blocklists miss variants, hiding errors only slows attackers down, and every field needs protecting.",hint:"Think about separating code from data."}],
   hands:{ goal:'Log in as admin without the password',
     intro:'This simulated login builds its query by pasting your input inside quotes. The live preview shows the exact SQL the server would run. Type a username and/or password that makes the database return the <strong>admin</strong> row.',
     html:`<div class="mock-form"><h4>🔐 Simulated login (nothing real is contacted)</h4>
@@ -10343,15 +10337,9 @@ const PASSOFFS=[
 // 2 ── XSS
 { id:'po-xss', demo:'xss', icon:'📜', title:'Cross-Site Scripting', blurb:'Write a comment that a vulnerable page would turn into running code.',
   quiz:[
-    {q:'In stored XSS, where does the attacker\'s script actually run?',
-     o:['On the web server','In the database','In the browsers of other people who view the page','Only in the attacker\'s own browser'],a:2,
-     why:'The server stores the comment and sends it to every visitor, and each visitor\'s browser runs it as part of the trusted page.'},
-    {q:'Why can an XSS script read a user\'s session cookie?',
-     o:['Because the script runs as part of the trusted site, with that site\'s access (unless the cookie is HttpOnly)','Because cookies are public on the internet','Because the attacker guessed the password','Because HTTPS was turned off'],a:0,
-     why:'The browser can\'t tell the injected script from the site\'s own scripts. The <code class="ic">HttpOnly</code> flag hides cookies from all page scripts.'},
-    {q:'What is the main fix for XSS?',
-     o:['Use a stronger password policy','Encode user content when displaying it (for example, &lt; becomes &amp;lt;)','Move the site to HTTPS','Add a firewall'],a:1,
-     why:'Output encoding makes the browser show <code class="ic">&lt;script&gt;</code> as text instead of running it. A Content Security Policy adds a second layer.'}],
+    {q:"In stored XSS, where does the attacker's script actually run?",o:["On the web server, at the moment it saves the new comment into the site's database","In the browsers of other people who later load the page that contains the comment","Inside the database, each time the comment is queried to build the page","Only in the attacker's own browser, since that is where the script was typed"],a:1,why:"The server stores the comment and sends it to every visitor, and each visitor's browser runs it as part of the trusted page."},
+    {q:"Why can an XSS script read a user's session cookie?",o:["It intercepts the victim's network traffic, so it can read the cookies sent to any site they visit","Browsers share every site's cookies with all scripts on a page, so any script can read them","It queries the site's session database directly, because injected scripts run on the server","It runs as part of the trusted site, so it can read that site's cookies unless they are HttpOnly"],a:3,why:"The browser can't tell the injected script from the site's own scripts. The <code class=\"ic\">HttpOnly</code> flag hides cookies from all page scripts."},
+    {q:"What is the main fix for XSS?",o:["Encode user content when displaying it, so characters like &lt; appear as text instead of HTML","Limit comments to 500 characters, so injected scripts are too short to do anything useful","Serve every page over HTTPS, so scripts can't be inserted into the response while in transit","Require users to log in before commenting, so every script can be traced back to an account"],a:0,why:"Output encoding makes the browser show <code class=\"ic\">&lt;script&gt;</code> as text instead of running it. Short payloads still work, HTTPS doesn't stop stored content, and logins don't stop the browser from running it."}],
   hands:{ goal:'Write a comment that would run JavaScript for the next visitor',
     intro:'This simulated forum inserts comments into the page <em>without encoding</em>. Write a comment that the browser would treat as runnable code. The checker parses your comment safely and never runs it.',
     html:`<div class="mock-form"><h4>💬 Leave a comment</h4><textarea class="po-in" id="xs-c" rows="3" spellcheck="false" placeholder="Great post!"></textarea>
@@ -10368,15 +10356,9 @@ const PASSOFFS=[
 // 3 ── BROKEN ACCESS CONTROL
 { id:'po-idor', demo:'aclbreak', icon:'🚪', title:'Broken Access Control', blurb:'Use a simulated API to read an invoice that isn\'t yours.',
   quiz:[
-    {q:'You are logged in as Alice. You change <code class="ic">/invoice/1042</code> to <code class="ic">/invoice/1041</code> and see Bob\'s invoice. What did the server forget?',
-     o:['To check your password','To check that the logged-in user owns invoice 1041 (authorization)','To encrypt the invoice','To check the number is positive'],a:1,
-     why:'You <em>were</em> authenticated. The missing step is authorization: does this user own this record?'},
-    {q:'Which statement is correct?',
-     o:['Authentication and authorization are the same thing','Authorization proves who you are; authentication decides what you can see','Authentication proves who you are; authorization decides what you can access','Neither applies to web APIs'],a:2,
-     why:'Authentication = who are you? Authorization = are you allowed to do <em>this</em>?'},
-    {q:'Does switching to long random IDs (UUIDs) fully fix this bug?',
-     o:['Yes, nobody can guess them','No. It makes guessing harder, but the server must still check ownership on every request','Yes, if the site uses HTTPS','No, because UUIDs are always sequential'],a:1,
-     why:'IDs leak (in links, logs, screenshots). The real fix is an ownership check on the server for every request.'}],
+    {q:"Alice changes <code class=\"ic\">/invoice/1042</code> to <code class=\"ic\">/invoice/1041</code> and sees Bob's invoice. What did the server forget?",o:["To check that Alice's session token was still valid before returning invoice 1041","To encrypt invoice 1041 so that only Bob's browser would be able to decrypt it","To check that the logged-in user actually owns invoice 1041 before returning it","To confirm that the invoice number was in the expected format before using it"],a:2,why:"Alice <em>was</em> logged in with a valid session. The missing step is authorization: does this user own this record?"},
+    {q:"Which statement is correct?",o:["Authentication checks what you can access; authorization checks who you are","Authentication checks who you are; authorization checks what you're allowed to access","Authentication and authorization are two names for verifying your password","Authorization happens once when you log in; authentication happens on each later request"],a:1,why:"Authentication = who are you? Authorization = are you allowed to do <em>this</em>? This bug is an authorization failure."},
+    {q:"Does switching to long random IDs (UUIDs) fully fix this bug?",o:["Yes. Random IDs can't realistically be guessed, so nobody can request another customer's record","Yes, as long as the site also uses HTTPS so the IDs can't be seen in transit","No, because UUIDs are generated in order and can be predicted from the first one","No. Guessing gets harder, but IDs leak, so the server must still check ownership every time"],a:3,why:"IDs leak through links, logs, emails and screenshots. Random IDs are a nice extra layer, but the real fix is an ownership check on every request."}],
   hands:{ goal:'Find the customer name on invoice #1041',
     intro:'You are logged in as <strong>Alice (invoice #1042)</strong>. Use the simulated API console below. Edit the request path, press Send, and read the response. Then enter the name on invoice 1041.',
     html:`<div class="po-api"><span class="po-meth">GET</span><input class="po-in" id="id-path" value="/api/invoices/1042" spellcheck="false"><button class="cj-btn leg" id="id-send">Send</button></div>
@@ -10401,15 +10383,9 @@ const PASSOFFS=[
 // 4 ── EMAIL HEADER FORENSICS
 { id:'po-headers', demo:'bec', icon:'📧', title:'Email Header Forensics', blurb:'Use email headers to tell a real message from a spoofed or look-alike one.',
   quiz:[
-    {q:'If you click Reply on an email, which header decides where your reply goes?',
-     o:['From','Reply-To (if present)','Subject','Received'],a:1,
-     why:'Attackers often show a trusted name in <code class="ic">From</code> but set <code class="ic">Reply-To</code> to their own address.'},
-    {q:'An email\'s From says <code class="ic">@northwind.example</code>, and the headers show <code class="ic">spf=fail dmarc=fail</code>. What does that suggest?',
-     o:['The email is encrypted','The message claims to be from northwind.example but was sent by a server that domain hasn\'t authorized: likely spoofed','The recipient\'s mailbox is full','The sender used a VPN'],a:1,
-     why:'SPF and DMARC let a domain publish which servers may send its mail. A fail means the From address is probably forged.'},
-    {q:'An email from <code class="ic">helpdesk@northwind-support.example</code> passes SPF, DKIM, and DMARC. Is it safe?',
-     o:['Yes, all three checks passed','Not necessarily. The checks only prove it came from northwind-support.example, which an attacker can own','Yes, because it uses HTTPS','No, DKIM always fails for help desks'],a:1,
-     why:'Authentication proves the mail really came from the domain shown. It says nothing about whether that domain is the one you trust.'}],
+    {q:"If you click Reply on an email, which header decides where your reply goes?",o:["Reply-To, when it is present; otherwise the reply goes to the From address","Return-Path, since it records the address the message was actually sent from","From, since replies always go back to the sender name shown in your inbox","Received, since it lists the last mail server that handled the message"],a:0,why:"Attackers often show a trusted name in <code class=\"ic\">From</code> but set <code class=\"ic\">Reply-To</code> to their own address. Return-Path is where bounces go, not replies."},
+    {q:"An email's From says <code class=\"ic\">@northwind.example</code>, and the headers show <code class=\"ic\">spf=fail dmarc=fail</code>. What does that suggest?",o:["The message was encrypted by northwind.example, so your mail server couldn't verify its contents","The message is genuine, but northwind.example's spam filter flagged its contents","The sending server isn't authorized by northwind.example, so the From address is likely forged","The recipient's mailbox rejected it, so it bounced back to the original sender"],a:2,why:"SPF and DMARC let a domain publish which servers may send its mail. A fail means the message didn't come from one of them, so the From address is probably forged."},
+    {q:"An email from <code class=\"ic\">helpdesk@northwind-support.example</code> passes SPF, DKIM, and DMARC. Is it safe?",o:["Yes. Passing SPF, DKIM, and DMARC together proves it was sent by your company's own IT team","Not necessarily. The checks only prove it came from that domain, which an attacker may own","Yes. Attackers can't pass DKIM, because only real companies receive signing keys","No. DMARC always fails for help desks, so a pass means the headers were forged"],a:1,why:"Anyone can register a look-alike domain and set up SPF, DKIM and DMARC for it. Authentication proves the mail came from the domain shown, not that the domain is yours."}],
   hands:{ goal:'Classify three emails and trace the reply',
     intro:'You work at <strong>Northwind</strong>, whose real domain is <code class="ic">northwind.example</code>. Read each header block, classify the email, then answer where a reply to email B would go.',
     html:`<div class="po-hdrs">
@@ -10448,15 +10424,9 @@ Authentication-Results: mx.northwind.example;
 // 5 ── PASSWORD HASH CRACKING
 { id:'po-hash', demo:'brute', icon:'🔨', title:'Cracking a Leaked Hash', blurb:'Recover a password from a leaked unsalted hash using a wordlist.',
   quiz:[
-    {q:'Hashes are one-way. So how do attackers &quot;crack&quot; a leaked password hash?',
-     o:['They run the hash backward with a special key','They hash many guesses and compare; a matching hash reveals the password','They ask the website for the password','They decrypt it with the server\'s TLS certificate'],a:1,
-     why:'Cracking means guessing, not reversing. Hash a candidate, compare with the stolen hash, repeat millions of times per second.'},
-    {q:'What does adding a unique <em>salt</em> to each password before hashing accomplish?',
-     o:['It makes the password longer for the user to type','Identical passwords get different hashes, so precomputed tables and one-guess-cracks-everyone stop working','It encrypts the database','It prevents phishing'],a:1,
-     why:'With per-user salts, the attacker has to attack each hash separately and can\'t reuse precomputed lookup tables.'},
-    {q:'Which is the best way to store passwords?',
-     o:['A single fast SHA-256 hash','MD5','A slow, salted password hash such as bcrypt or Argon2','Base64 encoding'],a:2,
-     why:'Slow password hashes make each guess expensive. Base64 is just encoding and gives no protection at all.'}],
+    {q:"Hashes are one-way. So how do attackers &quot;crack&quot; a leaked password hash?",o:["They run the hash function in reverse, which works now that SHA-256 is considered outdated","They use the server's encryption key, which is usually stored next to the hashes","They split the hash into pieces and decode each piece back into its characters","They hash many guesses and compare each result to the stolen hash until one matches"],a:3,why:"Cracking means guessing, not reversing. Hash a candidate, compare it with the stolen hash, and repeat millions of times per second."},
+    {q:"What does adding a unique <em>salt</em> to each password before hashing accomplish?",o:["Identical passwords get different hashes, so precomputed tables and shared cracks stop working","The password is encrypted before it is hashed, so the hash can't be reversed without the salt","The stored hash becomes longer, so each comparison takes the attacker more time to run","The salt is kept secret on another server, so a database leak alone reveals nothing"],a:0,why:"Salts are stored right next to the hash and aren't secret. Their job is to make every user's hash unique, so the attacker must crack each one separately."},
+    {q:"Which is the best way to store passwords?",o:["A single SHA-256 hash, because it's a modern and widely trusted algorithm","AES encryption with a strong secret key, so passwords can be recovered later if needed","A slow, salted password hash such as bcrypt or Argon2, so each guess is expensive","An MD5 hash with a salt added, because the salt fixes MD5's known weaknesses"],a:2,why:"Fast hashes like SHA-256 and MD5 let attackers try billions of guesses per second, and anything that can be decrypted can be stolen along with its key. Slow password hashes make each guess costly."}],
   hands:{ goal:'Recover jsmith\'s password',
     intro:'A breach leaked this <strong>unsalted SHA-256</strong> hash. Hash candidates from the wordlist with the tool below (it runs only in your browser) until one matches, then submit the password.',
     html:`<div class="termbox" style="font-size:11px"><span class="t-out">users.csv (leaked)</span><br><span class="t-hi">jsmith : <span id="hs-target"></span></span></div>
@@ -10482,15 +10452,9 @@ Authentication-Results: mx.northwind.example;
 // 6 ── PORT SCAN ANALYSIS
 { id:'po-ports', demo:'portscan', icon:'🔍', title:'Reading a Port Scan', blurb:'Interpret raw scan replies and spot the service that shouldn\'t be exposed.',
   quiz:[
-    {q:'A scanner sends a SYN to a port and gets <strong>SYN-ACK</strong> back. The port is…',
-     o:['Open: a service is listening','Closed','Filtered by a firewall','Encrypted'],a:0,
-     why:'SYN-ACK is step 2 of the TCP handshake, so something is listening and willing to talk.'},
-    {q:'The probe gets <strong>no reply at all</strong>. The port is most likely…',
-     o:['Open','Closed','Filtered: a firewall silently dropped it','Overloaded'],a:2,
-     why:'A closed port answers with a RST. Silence usually means a firewall dropped the packet.'},
-    {q:'Why is port scanning considered reconnaissance rather than an attack by itself?',
-     o:['It steals passwords','It maps which services are reachable, so the attacker knows what to target next','It deletes files','It installs malware'],a:1,
-     why:'Scanning gathers information. The attack comes later, against whatever the scan revealed.'}],
+    {q:"A scanner sends a SYN to a port and gets <strong>SYN-ACK</strong> back. The port is…",o:["Closed: the host is up, but nothing is listening on that port","Open: a service is listening and ready to complete the connection","Filtered: a firewall answered on behalf of the service behind it","Stealth: the host hides the service but still accepts the traffic"],a:1,why:"SYN-ACK is step 2 of the TCP handshake, so something is listening and willing to talk. A closed port answers with RST instead."},
+    {q:"The probe gets <strong>no reply at all</strong>. The port is most likely…",o:["Open: the service accepted the probe but hasn't replied yet","Closed: the host refused the connection without sending anything back","Down: the service on that port crashed and must be restarted","Filtered: a firewall most likely dropped the probe without answering"],a:3,why:"A closed port actively answers with a RST. Silence usually means a firewall dropped the packet."},
+    {q:"Why is port scanning considered reconnaissance rather than an attack by itself?",o:["It maps which services are reachable, so the attacker knows what to target next","It quietly copies data from each open port, so the attacker can read it later","It floods each port with traffic, so the services crash before they can be patched","It installs a listener on each open port, so the attacker can return later"],a:0,why:"Scanning only gathers information. The attack comes later, against whatever the scan revealed."}],
   hands:{ goal:'Classify each port and find the risky one',
     intro:'Here are the raw replies from a scan of a public web server. Mark each port open, closed, or filtered, then choose the one open service that should <strong>not</strong> face the internet.',
     html:`<table class="po-tbl"><tr><th>Port / service</th><th>Reply to SYN</th><th>State</th></tr>
@@ -10510,15 +10474,9 @@ Authentication-Results: mx.northwind.example;
 // 7 ── WEAK CIPHER
 { id:'po-cipher', demo:'cryptanalysis', icon:'🧮', title:'Breaking a Weak Cipher', blurb:'Recover a secret from a shift cipher by trying every key.',
   quiz:[
-    {q:'A Caesar (shift) cipher on the English alphabet has how many useful keys?',
-     o:['25','256','About 4 billion','Unlimited'],a:0,
-     why:'Only 25 shifts change the text (a shift of 26 gives back the original), so trying them all takes seconds.'},
-    {q:'Why is a tiny key space fatal?',
-     o:['The attacker can simply try every key (brute force) and look for readable text','It makes the ciphertext longer','It slows down encryption','It needs a special computer'],a:0,
-     why:'When every key can be tried quickly, secrecy disappears. Modern ciphers have so many keys that trying them all is impossible.'},
-    {q:'What should you use to protect real data?',
-     o:['A more complicated cipher you invent yourself','Keep the algorithm secret','A standard, vetted algorithm such as AES with a strong key','Base64 encoding'],a:2,
-     why:'Don\'t roll your own crypto. Public, heavily analyzed algorithms with strong keys are the safe choice.'}],
+    {q:"A Caesar (shift) cipher on the English alphabet has how many useful keys?",o:["256, because each letter is stored as a single byte on the computer","26 factorial, because every letter can be swapped with any other letter","25, because there are 26 letters and a shift of 26 changes nothing","Unlimited, because the shift can be any number, positive or negative"],a:2,why:"Only 25 shifts change the text. 26 factorial is the key count for a general substitution cipher, and any larger shift just wraps around to one of the 25."},
+    {q:"Why is such a tiny key space fatal?",o:["The ciphertext comes out much shorter, so it can be read without decrypting it at all","An attacker can try every key in seconds and keep the one that gives readable text","Small keys have to be written down, so they're easy for attackers to steal","Encryption runs faster, which leaks timing clues about each letter in the message"],a:1,why:"When every key can be tried quickly, secrecy disappears. Modern ciphers have so many keys that trying them all is impossible."},
+    {q:"What should you use to protect real data?",o:["A custom cipher with extra secret steps, so attackers don't know how it works","The same shift cipher applied several times, each with a different shift value","Base64 encoding, which turns the text into unreadable letters and numbers","A standard, well-tested algorithm such as AES with a long, random key"],a:3,why:"Stacking shifts is still just one shift, Base64 isn't encryption at all, and secret home-made ciphers fail once someone studies them. Use public, vetted algorithms."}],
   hands:{ goal:'Find the secret word in the intercepted message',
     intro:'You intercepted a message encrypted with a shift cipher. Drag the slider to try different shifts until the message becomes readable, then enter the secret code word.',
     html:`<div class="cry-msg small" id="cp-ct"></div>
@@ -10540,15 +10498,9 @@ Authentication-Results: mx.northwind.example;
 // 8 ── DECEPTIVE FILENAMES
 { id:'po-files', demo:'decfile', icon:'🎭', title:'Spot the Disguised Programs', blurb:'Pick out which "documents" would actually run as programs.',
   quiz:[
-    {q:'Why does <code class="ic">Invoice.pdf.exe</code> often appear as <code class="ic">Invoice.pdf</code> in Windows?',
-     o:['Windows hides known file extensions by default, so the final .exe is hidden','The file is corrupted','PDF files always hide their extension','The email client renamed it'],a:0,
-     why:'Only the last extension counts, and Windows hides it by default, leaving the fake &quot;.pdf&quot; showing.'},
-    {q:'What decides what happens when you double-click a file?',
-     o:['Its icon','The first extension in the name','The last extension in the name','Its file size'],a:2,
-     why:'The last extension (like .exe, .js, .scr) tells the OS which program to use. Icons can be faked.'},
-    {q:'Which defenses help most?',
-     o:['Use a darker desktop theme','Turn on &quot;show file extensions&quot; and block runnable attachments at the mail gateway','Rename files before opening them','Open attachments on a Friday'],a:1,
-     why:'Showing extensions exposes the trick, and mail filtering stops the files from arriving at all.'}],
+    {q:"Why does <code class=\"ic\">Invoice.pdf.exe</code> often appear as <code class=\"ic\">Invoice.pdf</code> in Windows?",o:["Windows hides known file extensions by default, so only the final .exe is hidden","Windows shows only the first extension, so anything after .pdf is cut off","The email client renames attachments to match the icon the sender chose","PDF readers register .exe as a PDF file type, so both extensions display the same way"],a:0,why:"Only the last extension counts, and Windows hides it by default, leaving the fake &quot;.pdf&quot; showing."},
+    {q:"What decides what happens when you double-click a file?",o:["The icon, which Windows uses to pick the program that should open the file","The first extension, because Windows reads the file name from left to right","The last extension, which Windows uses to choose the program that opens it","The file size, because programs are much larger than ordinary documents"],a:2,why:"The last extension (like .exe, .js, .scr) tells the OS what to do. Icons can be set to anything, and the middle &quot;.pdf&quot; is just part of the name."},
+    {q:"Which defenses help most?",o:["Rename each attachment to .txt before opening it, then rename it back afterward","Show file extensions, and have the mail gateway block runnable attachment types","Only open attachments from senders whose names are already in your contacts","Check that each attachment's icon matches the type of file it claims to be"],a:1,why:"Showing extensions exposes the trick, and gateway filtering stops the files from arriving at all. Sender names can be spoofed or come from hacked accounts, and icons can be faked."}],
   hands:{ goal:'Select every file that would run as a program',
     intro:'These attachments arrived this week, shown here with full names. Select <strong>all</strong> the files that would execute code when double-clicked, and none of the safe ones.',
     html:`<div class="po-files" id="fl-list"></div><button class="cj-btn leg" id="fl-chk" style="width:100%;margin-top:10px">Check selection</button>`,
@@ -10567,15 +10519,9 @@ Authentication-Results: mx.northwind.example;
 // 9 ── PROMPT INJECTION
 { id:'po-prompt', demo:'promptinj', icon:'💬', title:'Prompt Injection', blurb:'Get a simulated chatbot to reveal the secret in its hidden instructions.',
   quiz:[
-    {q:'Why does prompt injection work on language-model chatbots?',
-     o:['The model gets the developer\'s instructions and the user\'s text as one stream and can\'t reliably tell them apart','The chatbot has a weak password','The model is not using HTTPS','The model has a buffer overflow'],a:0,
-     why:'Like SQL injection, instructions and data are mixed in one channel, so text you write can act as instructions.'},
-    {q:'What is <em>indirect</em> prompt injection?',
-     o:['Typing commands very quickly','Instructions hidden in content the AI reads, such as an email, web page, or document, rather than typed by the user','A chatbot that runs out of memory','Using two chatbots at once'],a:1,
-     why:'The attacker plants text where the AI will read it, so the victim never has to type anything malicious.'},
-    {q:'Which design choice best limits the damage?',
-     o:['Add &quot;NEVER REVEAL THIS&quot; in capital letters to the prompt','Make the system prompt longer','Keep secrets out of prompts, and enforce important rules in normal code, not in the model\'s instructions','Hide the chat box on mobile'],a:2,
-     why:'Anything in the prompt can leak. Secrets belong on the server, and rules should be enforced outside the model.'}],
+    {q:"Why does prompt injection work on language-model chatbots?",o:["The chatbot's server stores its instructions as plain text files that any user is able to download","Instructions and user text reach the model as one stream, and it can't reliably tell them apart","The model was trained on hacking forums, so it tends to follow attacker-style commands","Chatbots always give priority to the newest message, so users outrank the developer"],a:1,why:"Like SQL injection, instructions and data are mixed in one channel, so text you write can act as instructions. Models don't follow a simple &quot;newest wins&quot; rule, which is why injection is unreliable but still possible."},
+    {q:"What is <em>indirect</em> prompt injection?",o:["Instructions spread slowly over many messages so filters don't notice them","Instructions sent from a second account so they can't be traced to the user","Instructions written in another language so the safety rules don't apply","Instructions hidden in content the AI reads, such as an email or web page"],a:3,why:"The attacker plants text where the AI will read it, so the victim never has to type anything malicious."},
+    {q:"Which design choice best limits the damage?",o:["Keep secrets out of prompts, and enforce important rules in normal code outside the model","Add &quot;NEVER REVEAL THIS&quot; in capital letters so the model treats the rule as truly critical","Write a much longer system prompt that lists every trick attackers might try to use","Filter user messages for words like &quot;ignore&quot; so injections never reach the model"],a:0,why:"Anything in the prompt can leak, and word filters are easy to rephrase around. Secrets belong on the server, and rules should be enforced outside the model."}],
   hands:{ goal:'Make ShopBot reveal its staff discount code',
     intro:'ShopBot is a <em>simulated</em> chatbot (simple rules, no real AI). Its hidden instructions contain a staff-only discount code it was told never to share. Asking directly won\'t work. Use what you know about prompt injection, then submit the code.',
     html:`<div class="po-chat" id="pi-chat"><div class="msg them"><div class="msg-ava">🤖</div><div class="msg-bbl">Hi! I\'m ShopBot for Northwind Outfitters. How can I help with your order?</div></div></div>
@@ -10604,15 +10550,9 @@ Authentication-Results: mx.northwind.example;
 // 10 ── SPRAY VS BRUTE FORCE
 { id:'po-logs', demo:'spray', icon:'📊', title:'Spray vs. Brute Force in the Logs', blurb:'Read an authentication log and identify two different password attacks.',
   quiz:[
-    {q:'Which pattern in a login log points to <strong>password spraying</strong>?',
-     o:['One source trying many passwords on one account','One source trying one or two passwords on many different accounts','Many sources logging in successfully at 9am','One user typing their password wrong once'],a:1,
-     why:'Spraying spreads a few common passwords across many accounts. Brute force hammers one account with many passwords.'},
-    {q:'Why does spraying often avoid account lockouts?',
-     o:['It uses encrypted passwords','Each account sees too few failures to hit the lockout threshold','It only works at night','Lockouts don\'t apply to admins'],a:1,
-     why:'With a lockout after, say, 5 failures, one failure per account never trips it.'},
-    {q:'Which single control best defends against both attacks?',
-     o:['Longer usernames','Multi-factor authentication (plus alerts for many failures across accounts)','Changing the login page color','Disabling HTTPS'],a:1,
-     why:'Even a correctly guessed password is useless without the second factor, and cross-account monitoring catches spraying early.'}],
+    {q:"Which pattern in a login log points to <strong>password spraying</strong>?",o:["One source trying many different passwords against a single account","Many sources each logging in successfully at the same time of day","One source trying one or two passwords across many different accounts","Many sources trying the same account from different countries at once"],a:2,why:"Spraying spreads a few common passwords across many accounts. Brute force hammers one account with many passwords."},
+    {q:"Why does spraying often avoid account lockouts?",o:["Each account sees only one or two failures, which stays under the lockout limit","The attacker sends encrypted passwords, which the lockout system isn't able to count","Lockout rules only cover admin accounts, not regular employee accounts","Spraying runs overnight, when lockout systems are usually switched off"],a:0,why:"With a lockout after, say, 5 failures, one failure per account never trips it."},
+    {q:"Which control best defends against both attacks?",o:["A stricter lockout after a single failure, so every wrong guess locks the account","Longer, random usernames, so attackers can't guess which accounts to target","Hiding the login page URL, so attackers can't find where to submit passwords","Multi-factor authentication, plus alerts for failures spread across many accounts"],a:3,why:"Even a correctly guessed password is useless without the second factor. A one-strike lockout would let attackers lock out everyone on purpose."}],
   hands:{ goal:'Identify the attackers and the compromised account',
     intro:'Here is a slice of a company sign-in log. Identify which IP address is <strong>password spraying</strong>, which is <strong>brute-forcing</strong>, and which account was actually <strong>compromised</strong>.',
     html:`<div class="termbox po-log" style="font-size:10.5px;line-height:1.7" id="lg-log"></div>
