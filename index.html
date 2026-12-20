@@ -1971,6 +1971,14 @@ body.po-mode{background:var(--bg-po)}
 body.po-mode .tab-btn.on{color:var(--green);border-bottom-color:var(--green)}
 .po-status.prog{color:var(--acc)}
 .po-card .po-status{margin:-4px 0 12px}
+/* pass-offs filters in green */
+#po-view .fpill:hover,#po-view .dpill:hover{border-color:var(--green);color:var(--green)}
+#po-view .fpill.fp-on{background:var(--green-s);border-color:var(--green);color:var(--green)}
+#po-view .dpill.dp-on{background:var(--green-s);border-color:var(--green);color:var(--green)}
+#po-view .dpill.dp-on .dpd.f{background:var(--green)}
+#po-view .dpill.dp-on .dpd.e{border-color:var(--green)}
+#po-view .search-input:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-s)}
+#po-view .clear-filters{color:var(--green)}
 </style>
 </head>
 <body>
@@ -10259,7 +10267,7 @@ function renderCards(){
     card.innerHTML = `
       <div class="card-chk">✓</div>
       <div class="card-ico" style="background:${d.catColor}18">${d.icon}</div>
-      <div class="card-capec">#${i+1}</div>
+      <div class="card-capec">Attack #${i+1}</div>
       <div class="card-name">${d.title}</div>
       <div class="card-desc">${d.tagline}</div>
       <div class="card-ft">
@@ -10282,7 +10290,7 @@ function updateProgress(){
 function openDemo(idx){
   curDemo = idx; curStep = 0;
   const d = DEMOS[idx];
-  document.getElementById('m-capec').textContent = '#'+(idx+1);
+  document.getElementById('m-capec').textContent = 'Attack #'+(idx+1);
   document.getElementById('m-title').textContent = d.title;
   renderRefs(d);
   renderStep();
