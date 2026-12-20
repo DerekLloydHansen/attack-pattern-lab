@@ -1938,6 +1938,9 @@ textarea.po-in{resize:vertical}
 .po-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 24px 22px;flex-wrap:wrap}
 .po-foot .btn-link{font-family:var(--fd);font-size:12.5px;font-weight:600;color:var(--acc);background:none;border:none;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:480px){.po-body{padding:14px 16px 6px}.po-steps{padding:12px 16px 0}.po-foot{padding:8px 16px 18px}.tab-btn{padding:9px 10px;font-size:13px}}
+
+.po-step.bad{background:var(--red-s);color:var(--red)}
+.po-rule{font-size:11.5px;font-weight:600;color:var(--fg2);background:var(--sf2);border-radius:7px;padding:7px 10px}
 </style>
 </head>
 <body>
@@ -10660,7 +10663,8 @@ function poPlainify(el){
   el.value=f; try{ el.setSelectionRange(pos,pos); }catch(e){}
 }
 // ── UI ──
-let poCur=-1, poStage=0;
+let poCur=-1, poStage=0, poAttempt=1, poFailed=false, poOrder=[];
+function poShuffle(){ poOrder=PASSOFFS[poCur].quiz.map(Q=>{ const a=Q.o.map((_,k)=>k); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }); }
 function renderPassoffs(){
   const g=document.getElementById('po-grid'); if(!g) return; g.innerHTML='';
   PASSOFFS.forEach((P,i)=>{
@@ -10675,23 +10679,29 @@ function renderPassoffs(){
   });
   const n=document.getElementById('po-prog'); if(n) n.textContent=`${poDone.size} of ${PASSOFFS.length} passed`;
 }
-function poOpen(i){ poCur=i; poStage=0; document.getElementById('po-ovr').classList.add('open'); poRender(); document.getElementById('po-close').focus(); }
+function poOpen(i){ poCur=i; poStage=0; poAttempt=1; poFailed=false; poShuffle(); document.getElementById('po-ovr').classList.add('open'); poRender(); document.getElementById('po-close').focus(); }
 function poClose(){ clearTimers(); document.getElementById('po-ovr').classList.remove('open'); poCur=-1; }
 function poRender(){
   clearTimers();
   const P=PASSOFFS[poCur]; const body=document.getElementById('po-body');
   document.getElementById('po-title').textContent=P.title;
-  document.getElementById('po-kicker').textContent='Pass-off '+(poCur+1)+' of '+PASSOFFS.length;
+  document.getElementById('po-kicker').textContent='Pass-off '+(poCur+1)+' of '+PASSOFFS.length+(poStage<3?' · Quiz attempt '+poAttempt:'');
   const labels=['Q1','Q2','Q3','Hands-on'];
   document.getElementById('po-steps').innerHTML=labels.map((l,k)=>`<span class="po-step${k<poStage?' ok':''}${k===poStage?' on':''}">${k<poStage?'✓ ':''}${l}</span>`).join('');
   const nxt=document.getElementById('po-next'); nxt.disabled=true; nxt.textContent='Next →';
   if(poStage<3){
     const Q=P.quiz[poStage];
-    body.innerHTML=`<div class="po-q">${Q.q}</div><div class="po-opts">${Q.o.map((o,k)=>`<button class="po-opt" data-k="${k}">${o}</button>`).join('')}</div><div class="po-fb" id="po-fb" hidden></div>`;
+    body.innerHTML=`<div class="po-rule">Get all 3 questions right in one try to unlock the hands-on challenge. One wrong answer sends you back to question 1.</div><div class="po-q">${Q.q}</div><div class="po-opts">${poOrder[poStage].map(k=>`<button class="po-opt" data-k="${k}">${Q.o[k]}</button>`).join('')}</div><div class="po-fb" id="po-fb" hidden></div>`;
     body.querySelectorAll('.po-opt').forEach(b=>b.addEventListener('click',()=>{
       const k=+b.dataset.k, fb=document.getElementById('po-fb'); fb.hidden=false;
-      if(k===Q.a){ body.querySelectorAll('.po-opt').forEach(x=>x.disabled=true); b.classList.add('right'); fb.className='po-fb right'; fb.innerHTML='✅ Correct. '+Q.why; nxt.disabled=false; }
-      else { b.classList.add('wrong'); b.disabled=true; fb.className='po-fb wrong'; fb.innerHTML='Not quite — try again.'+(Q.hint?' <em>Hint: '+Q.hint+'</em>':''); }
+      body.querySelectorAll('.po-opt').forEach(x=>x.disabled=true);
+      if(k===Q.a){ b.classList.add('right'); fb.className='po-fb right'; fb.innerHTML='✅ Correct. '+Q.why; nxt.disabled=false; }
+      else {
+        b.classList.add('wrong'); poFailed=true;
+        const st=document.getElementById('po-steps').children[poStage]; if(st){ st.className='po-step bad'; st.textContent='✗ Q'+(poStage+1); }
+        fb.className='po-fb wrong'; fb.innerHTML='❌ <strong>Not correct.</strong> A pass-off needs all three questions right in one try, so you\'ll start over from question 1 with the answer choices reshuffled.'+(Q.hint?' <em>Hint: '+Q.hint+'</em>':'')+' Not sure? Use <strong>Review the demo</strong> first.';
+        nxt.textContent='↺ Start over'; nxt.disabled=false;
+      }
     }));
   } else {
     const H=P.hands;
@@ -10706,7 +10716,7 @@ function poRender(){
     });
     H.init(body.querySelector('.po-hands'),{say,pass});
   }
-  document.getElementById('po-back').disabled=poStage===0;
+  document.getElementById('po-back').hidden=true;
   document.getElementById('po-modal').scrollTop=0;
 }
 function showTab(t){
@@ -10720,13 +10730,12 @@ document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>
 document.getElementById('po-close').addEventListener('click',poClose);
 document.getElementById('po-ovr').addEventListener('click',e=>{ if(e.target===e.currentTarget) poClose(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&poCur>=0) poClose(); });
-document.getElementById('po-next').addEventListener('click',()=>{ if(poStage<3){ poStage++; poRender(); } else poClose(); });
+document.getElementById('po-next').addEventListener('click',()=>{ if(poFailed){ poFailed=false; poStage=0; poAttempt++; poShuffle(); poRender(); return; } if(poStage<3){ poStage++; poRender(); } else poClose(); });
 document.getElementById('po-back').addEventListener('click',()=>{ if(poStage>0){ poStage--; poRender(); } });
 document.getElementById('po-demo').addEventListener('click',()=>{ const id=PASSOFFS[poCur].demo; poClose(); showTab('demos'); const i=DEMOS.findIndex(d=>d.id===id); if(i>=0) openDemo(i); });
 renderPassoffs();
 if(location.hash==='#passoffs') showTab('passoffs');
 
 </script>
-
 </body>
 </html>
