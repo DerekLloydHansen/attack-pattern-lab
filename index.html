@@ -2306,7 +2306,7 @@ const DEMOS = [
       </div>`
     },
     { title:'A Look-alike Domain with a Real Padlock',
-      desc:`Mallory registers <code class="ic">surnmit-u.example</code>, which has <strong>rn</strong> where the real name has <strong>m</strong>. Within minutes she gets a free, fully valid HTTPS certificate for it. A <span class="term" data-tip="A Certificate Authority (CA) is an organization browsers trust to confirm who controls a domain. It checks that you control the domain you ask about, not whether the name looks like someone else’s.">certificate authority</span> only checks that she controls <em>her</em> domain. Then she emails Alice a link. Tap the button to compare the two addresses.`,
+      desc:`Mallory registers <code class="ic">surnmit-u.example</code>, which has <strong>rn</strong> where the real name has <strong>m</strong>. Within minutes she gets a free, fully valid <span class="term" data-tip="An HTTPS certificate is a website’s digital ID card. It links a domain name to the key used to encrypt the connection, and a certificate authority signs it. Your browser shows the padlock when the certificate is valid for the domain in the address bar.">HTTPS certificate</span> for it. A <span class="term" data-tip="A Certificate Authority (CA) is an organization browsers trust to confirm who controls a domain. It checks that you control the domain you ask about, not whether the name looks like someone else’s.">certificate authority</span> only checks that she controls <em>her</em> domain. Then she emails Alice a link. Tap the button to compare the two addresses.`,
       html:`<div class="vpad">
         <div class="aitm-mail">
           <div class="aitm-mail-h"><strong>From:</strong> Summit IT Help &lt;it-help@surnmit-u.example&gt;<br><strong>Subject:</strong> Action required: re-verify your account by Friday</div>
@@ -2410,7 +2410,7 @@ const DEMOS = [
       }
     },
     { title:'Defense: Passkeys Check the Domain',
-      desc:`Codes, texts and push prompts can all be relayed, because a person types or approves them. A <span class="term" data-tip="A passkey (or FIDO2 security key) is a login made for one website. The browser only uses it on that exact domain and signs a challenge that includes the domain, so it can’t be replayed elsewhere.">passkey</span> or security key is different: the <strong>browser</strong> checks the domain, not Alice. Tap a site to try Alice’s passkey there.`,
+      desc:`Codes, texts and push prompts can all be relayed, because a person types or approves them. A <span class="term" data-tip="A passkey replaces the password with a secret key stored on your phone or computer and unlocked with your fingerprint, face or PIN. Each passkey is made for one website, and the browser only uses it on that exact domain.">passkey</span> or a <span class="term" data-tip="FIDO2 is the open standard behind passkeys. A FIDO2 security key is a small USB or NFC device, such as a YubiKey, that holds the key. It signs a login challenge that includes the website’s domain, so a signature made for one site can’t be used on another.">FIDO2 security key</span> is different: the <strong>browser</strong> checks the domain, not Alice. Tap a site to try Alice’s passkey there.`,
       html:`<div class="vpad">
         <div class="aitm-pk">
           <button class="mitm-btn mitm-risk" id="aitm-pk-bad" style="border-style:solid">Try at login.surnmit-u.example</button>
