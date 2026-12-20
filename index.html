@@ -2030,6 +2030,8 @@ body.po-mode .tab-btn.on{color:var(--po);border-bottom-color:var(--po)}
 .po-fill-l{font-size:12px;font-weight:700;color:var(--fg2)}
 .card-ico .aico{width:28px;height:28px}
 .m-ico{display:inline-flex;vertical-align:-5px;margin-right:9px}.m-ico svg{width:28px;height:28px}
+.tab-btn{display:inline-flex;align-items:center;gap:7px}.tab-ico{width:18px;height:18px;flex:none}
+.task-ico{width:18px;height:18px;vertical-align:-3px;margin-right:6px;color:var(--acc)}
 </style>
 </head>
 <body>
@@ -2045,7 +2047,7 @@ body.po-mode .tab-btn.on{color:var(--po);border-bottom-color:var(--po)}
 
 <!-- CARDS -->
 <main>
-  <nav class="tabs" role="tablist" aria-label="Sections"><button class="tab-btn on" data-tab="demos" role="tab" aria-selected="true">🧪 Demos</button><button class="tab-btn" data-tab="passoffs" role="tab" aria-selected="false">🏁 Pass-offs</button></nav>
+  <nav class="tabs" role="tablist" aria-label="Sections"><button class="tab-btn on" data-tab="demos" role="tab" aria-selected="true"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4l18 0" /> <path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-10" /> <path d="M12 16l0 4" /> <path d="M9 20l6 0" /> <path d="M8 12l3 -3l2 2l3 -3" /></svg>Demos</button><button class="tab-btn" data-tab="passoffs" role="tab" aria-selected="false"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 0 12 0a6 6 0 1 0 -12 0" /> <path d="M12 15l3.4 5.89l1.598 -3.233l3.598 .232l-3.4 -5.889" /> <path d="M6.802 12l-3.4 5.89l3.598 -.233l1.598 3.232l3.4 -5.889" /></svg>Pass-offs</button></nav>
   <div id="demo-view">
   <div class="filter-bar">
     <div class="search-row">
@@ -10921,7 +10923,7 @@ function poRender(){
     }));
   } else {
     const H=P.hands;
-    body.innerHTML=`<div class="po-task"><div class="po-task-h">🏁 ${H.goal}</div><div class="po-task-p">${H.intro}</div></div><div class="po-hands">${H.html}</div><div class="po-fb" id="po-fb" hidden></div>`;
+    body.innerHTML=`<div class="po-task"><div class="po-task-h"><svg class="task-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 0 12 0a6 6 0 1 0 -12 0" /> <path d="M12 15l3.4 5.89l1.598 -3.233l3.598 .232l-3.4 -5.889" /> <path d="M6.802 12l-3.4 5.89l3.598 -.233l1.598 3.232l3.4 -5.889" /></svg>${H.goal}</div><div class="po-task-p">${H.intro}</div></div><div class="po-hands">${H.html}</div><div class="po-fb" id="po-fb" hidden></div>`;
     nxt.textContent='Finish';
     const fb=document.getElementById('po-fb');
     const say=(ok,msg)=>{ fb.hidden=false; fb.className='po-fb '+(ok?'right':'wrong'); fb.innerHTML=msg; };
