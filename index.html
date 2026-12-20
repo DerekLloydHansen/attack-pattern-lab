@@ -10884,7 +10884,7 @@ function renderPassoffs(){
     const dots=[1,2,3].map(n=>`<div class="d-dot${n<=P.diff?' on':''}"></div>`).join('');
     const c=document.createElement('div'); c.className='card po-card'+(done?' done':''); c.tabIndex=0; c.setAttribute('role','button');
     c.innerHTML=`<div class="card-chk">✓</div><div class="card-ico" style="background:${d.catColor}18">${P.icon}</div>
-      <div class="card-capec">Pass-off #${poNum(P)}</div><div class="card-name">${P.title}</div><div class="card-desc">${P.blurb}</div>
+      <div class="card-capec">Attack #${poNum(P)} Pass-off</div><div class="card-name">${P.title}</div><div class="card-desc">${P.blurb}</div>
       <div class="po-status${st?' prog':''}">${status}</div>
       <div class="card-ft"><span class="cat-tag" style="background:${d.catColor}18;color:${d.catColor}">${d.category}</span><div class="diff-dots">${dots}</div></div>`;
     c.addEventListener('click',()=>poOpen(i)); c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();poOpen(i);}});
@@ -10901,7 +10901,7 @@ function poRender(){
   clearTimers();
   const P=PASSOFFS[poCur]; const body=document.getElementById('po-body');
   document.getElementById('po-title').textContent=P.title;
-  document.getElementById('po-kicker').textContent='Pass-off #'+poNum(P)+(poStage<3?' · Quiz attempt '+poAttempt:'');
+  document.getElementById('po-kicker').textContent='Attack #'+poNum(P)+' Pass-off'+(poStage<3?' · Quiz attempt '+poAttempt:'');
   const labels=['Q1','Q2','Q3','Hands-on'];
   document.getElementById('po-steps').innerHTML=labels.map((l,k)=>`<span class="po-step${k<poStage?' ok':''}${k===poStage?' on':''}">${k<poStage?'✓ ':''}${l}</span>`).join('');
   const nxt=document.getElementById('po-next'); nxt.disabled=true; nxt.textContent='Next →';
