@@ -1961,24 +1961,24 @@ textarea.po-in{resize:vertical}
 
 /* count pills */
 .count-pill{font-size:14px;font-weight:800;color:var(--acc);background:var(--acc-s);border:1.5px solid var(--acc);padding:7px 16px;border-radius:100px;white-space:nowrap;letter-spacing:.01em}
-.count-pill.grn{color:var(--green);background:var(--green-s);border-color:var(--green)}
+.count-pill.grn{color:var(--po);background:var(--po-s);border-color:var(--po)}
 /* pass-offs page tint */
-:root{--bg-po:#ecf8f1}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg-po:#0a1713}}
-:root[data-theme="dark"]{--bg-po:#0a1713}
+:root{--bg-po:#fff7ed;--po:#c2410c;--po-s:#ffedd5}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg-po:#17100b;--po:#fb923c;--po-s:#2b1708}}
+:root[data-theme="dark"]{--bg-po:#17100b;--po:#fb923c;--po-s:#2b1708}
 body{transition:background-color .25s}
 body.po-mode{background:var(--bg-po)}
-body.po-mode .tab-btn.on{color:var(--green);border-bottom-color:var(--green)}
+body.po-mode .tab-btn.on{color:var(--po);border-bottom-color:var(--po)}
 .po-status.prog{color:var(--acc)}
 .po-card .po-status{margin:-4px 0 12px}
-/* pass-offs filters in green */
-#po-view .fpill:hover,#po-view .dpill:hover{border-color:var(--green);color:var(--green)}
-#po-view .fpill.fp-on{background:var(--green-s);border-color:var(--green);color:var(--green)}
-#po-view .dpill.dp-on{background:var(--green-s);border-color:var(--green);color:var(--green)}
-#po-view .dpill.dp-on .dpd.f{background:var(--green)}
-#po-view .dpill.dp-on .dpd.e{border-color:var(--green)}
-#po-view .search-input:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-s)}
-#po-view .clear-filters{color:var(--green)}
+/* pass-offs filters in orange */
+#po-view .fpill:hover,#po-view .dpill:hover{border-color:var(--po);color:var(--po)}
+#po-view .fpill.fp-on{background:var(--po-s);border-color:var(--po);color:var(--po)}
+#po-view .dpill.dp-on{background:var(--po-s);border-color:var(--po);color:var(--po)}
+#po-view .dpill.dp-on .dpd.f{background:var(--po)}
+#po-view .dpill.dp-on .dpd.e{border-color:var(--po)}
+#po-view .search-input:focus{border-color:var(--po);box-shadow:0 0 0 3px var(--po-s)}
+#po-view .clear-filters{color:var(--po)}
 </style>
 </head>
 <body>
