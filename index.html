@@ -1956,7 +1956,6 @@ textarea.po-in{resize:vertical}
 @media(max-width:480px){.po-body{padding:14px 16px 6px}.po-steps{padding:12px 16px 0}.po-foot{padding:8px 16px 18px}.tab-btn{padding:9px 10px;font-size:13px}}
 
 .po-step.bad{background:var(--red-s);color:var(--red)}
-.po-rule{font-size:11.5px;font-weight:600;color:var(--fg2);background:var(--sf2);border-radius:7px;padding:7px 10px}
 
 .search-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .search-row .search-wrap{flex:1 1 260px;max-width:440px;min-width:0}
@@ -10714,7 +10713,7 @@ function poRender(){
   const nxt=document.getElementById('po-next'); nxt.disabled=true; nxt.textContent='Next →';
   if(poStage<3){
     const Q=P.quiz[poStage];
-    body.innerHTML=`<div class="po-rule">Get all 3 questions right in one try to unlock the hands-on challenge. One wrong answer sends you back to question 1.</div><div class="po-q">${Q.q}</div><div class="po-opts">${poOrder[poStage].map(k=>`<button class="po-opt" data-k="${k}">${Q.o[k]}</button>`).join('')}</div><div class="po-fb" id="po-fb" hidden></div>`;
+    body.innerHTML=`<div class="po-q">${Q.q}</div><div class="po-opts">${poOrder[poStage].map(k=>`<button class="po-opt" data-k="${k}">${Q.o[k]}</button>`).join('')}</div><div class="po-fb" id="po-fb" hidden></div>`;
     body.querySelectorAll('.po-opt').forEach(b=>b.addEventListener('click',()=>{
       const k=+b.dataset.k, fb=document.getElementById('po-fb'); fb.hidden=false;
       body.querySelectorAll('.po-opt').forEach(x=>x.disabled=true);
